@@ -121,6 +121,38 @@
     .kpi-card:active {
       transform: scale(0.98);
     }
+    .kpi-today {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(37, 99, 235, 0.12));
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+    }
+    .kpi-today-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .kpi-today-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+    .kpi-today-pill {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
     .kpi-title {
       font-size: 11px;
       text-transform: uppercase;
@@ -273,6 +305,10 @@
       text-transform: uppercase;
       letter-spacing: 0.4px;
       flex-shrink: 0;
+      max-width: 48%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .status-applied {
       background: rgba(16, 185, 129, 0.15);
@@ -425,6 +461,17 @@
 
   <!-- KPI Grid -->
   <div class="kpi-grid">
+    <div class="kpi-card kpi-today">
+      <div class="kpi-today-left">
+        <span class="kpi-title">📅 Applied Today (<span id="stat-today-date">—</span>)</span>
+        <span class="kpi-value" id="stat-today" style="color: var(--accent-green);">—</span>
+        <span class="kpi-sub" id="stat-today-sub">Calculating daily pace...</span>
+      </div>
+      <div class="kpi-today-right">
+        <span class="kpi-today-pill" id="stat-sources-pill">Cloud + Local</span>
+        <span style="font-size: 11px; color: var(--hint-color);" id="stat-7d">7-Day Applied: —</span>
+      </div>
+    </div>
     <div class="kpi-card">
       <span class="kpi-title">Total Applications</span>
       <span class="kpi-value" id="stat-total">—</span>
@@ -465,6 +512,7 @@
     <!-- Filter Chips -->
     <div class="filter-chips">
       <div class="chip active" onclick="setChip('all', this)">All (<span id="count-all">0</span>)</div>
+      <div class="chip" onclick="setChip('today', this)">Today (<span id="count-today">0</span>)</div>
       <div class="chip" onclick="setChip('applied', this)">Applied (<span id="count-applied">0</span>)</div>
       <div class="chip" onclick="setChip('calibrated', this)">Calibrated (<span id="count-calibrated">0</span>)</div>
       <div class="chip" onclick="setChip('skipped', this)">Skipped (<span id="count-skipped">0</span>)</div>
@@ -598,22 +646,52 @@
       renderApps();
     }
 
+    function getEatTodayStr() {
+      const eat = new Date(Date.now() + 3 * 3600 * 1000);
+      return eat.toISOString().slice(0, 10);
+    }
+
+    function isAppliedStatus(status) {
+      const s = (status || '').toLowerCase().trim();
+      return s === 'applied' || s.includes('submitted');
+    }
+
+    function statusPriority(status) {
+      const s = (status || '').toLowerCase().trim();
+      if (isAppliedStatus(s)) return 3;
+      if (s.includes('calibrated') || s.includes('staged')) return 2;
+      if (s.includes('skipped')) return 1;
+      return 0;
+    }
+
+    function normalizeAppKey(app) {
+      const u = (app.url || '').trim().replace(/\/+$/, '').toLowerCase();
+      if (u) return u;
+      const c = (app.company || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const t = (app.title || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      return `${c}::${t}`;
+    }
+
     function renderApps() {
       const query = document.getElementById('searchInput').value.toLowerCase().trim();
       const list = document.getElementById('appList');
+      const todayStr = getEatTodayStr();
       list.innerHTML = '';
 
       const filtered = allApplications.filter(app => {
-        const matchesChip = 
+        const st = (app.status || '').toLowerCase();
+        const matchesChip =
           currentChip === 'all' ? true :
-          currentChip === 'applied' ? (app.status.toLowerCase() === 'applied') :
-          currentChip === 'calibrated' ? (app.status.toLowerCase() === 'calibrated') :
-          (app.status.toLowerCase() === 'skipped');
+          currentChip === 'today' ? (isAppliedStatus(st) && (app.date || '').trim() === todayStr) :
+          currentChip === 'applied' ? isAppliedStatus(st) :
+          currentChip === 'calibrated' ? (st.includes('calibrated') || st.includes('staged')) :
+          st.includes('skipped');
 
-        const matchesQuery = 
-          !query || 
-          app.title.toLowerCase().includes(query) ||
-          app.company.toLowerCase().includes(query) ||
+        const matchesQuery =
+          !query ||
+          (app.title || '').toLowerCase().includes(query) ||
+          (app.company || '').toLowerCase().includes(query) ||
+          (app.platform || '').toLowerCase().includes(query) ||
           (app.url && app.url.toLowerCase().includes(query));
 
         return matchesChip && matchesQuery;
@@ -628,21 +706,22 @@
         const card = document.createElement('div');
         card.className = 'app-card';
 
+        const st = (app.status || '').toLowerCase();
         let badgeClass = 'status-applied';
-        if (app.status.toLowerCase() === 'calibrated') badgeClass = 'status-calibrated';
-        if (app.status.toLowerCase() === 'skipped') badgeClass = 'status-skipped';
+        if (st.includes('calibrated') || st.includes('staged')) badgeClass = 'status-calibrated';
+        else if (st.includes('skipped')) badgeClass = 'status-skipped';
 
         card.innerHTML = `
           <div class="app-header">
             <div>
               <div class="app-title">${escapeHtml(app.title)}</div>
-              <div class="app-company">🏢 ${escapeHtml(app.company)}</div>
+              <div class="app-company">🏢 ${escapeHtml(app.company)} · ${escapeHtml(app.platform || 'Portal')}</div>
             </div>
             <span class="status-badge ${badgeClass}">${escapeHtml(app.status)}</span>
           </div>
           <div class="app-footer">
             <span>📅 ${escapeHtml(app.date || 'Recent')}</span>
-            ${app.url ? `<a href="${app.url}" target="_blank" class="app-link" onclick="haptic()">Open Listing ↗</a>` : ''}
+            ${app.url ? `<a href="${escapeHtml(app.url)}" target="_blank" class="app-link" onclick="haptic()">Open Listing ↗</a>` : ''}
           </div>
         `;
         list.appendChild(card);
@@ -707,6 +786,106 @@
       return null;
     }
 
+    function mergePipelineSources(validEntries) {
+      const mergedApps = new Map();
+      const mergedStaged = new Map();
+      const platforms = new Set();
+      let candidate = null;
+      let daemonActive = false;
+      let newestUpdated = '';
+      const activeLabels = [];
+
+      validEntries.forEach(entry => {
+        const d = entry.data || {};
+        if (!activeLabels.includes(entry.label)) activeLabels.push(entry.label);
+        if (!candidate && d.candidate) candidate = d.candidate;
+        if (d.bot_status?.daemon_active) daemonActive = true;
+        if (d.updated_at && String(d.updated_at) > newestUpdated) newestUpdated = String(d.updated_at);
+
+        (d.staged || []).forEach(s => {
+          const skey = s.job_id || `${s.company || ''}::${s.title || ''}`;
+          if (!mergedStaged.has(skey)) mergedStaged.set(skey, s);
+        });
+
+        (d.applications || []).forEach(app => {
+          const key = normalizeAppKey(app);
+          if (!mergedApps.has(key)) {
+            mergedApps.set(key, { ...app });
+          } else {
+            const prev = mergedApps.get(key);
+            const pNew = statusPriority(app.status);
+            const pOld = statusPriority(prev.status);
+            if (pNew > pOld || (pNew === pOld && (app.date || '') > (prev.date || ''))) {
+              mergedApps.set(key, { ...app });
+            }
+          }
+        });
+      });
+
+      const apps = Array.from(mergedApps.values()).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const todayStr = getEatTodayStr();
+      const todayMs = new Date(todayStr + 'T00:00:00Z').getTime();
+
+      let applied = 0;
+      let appliedToday = 0;
+      let applied7d = 0;
+      let calibrated = 0;
+      let skipped = 0;
+      let followupsDue = 0;
+
+      apps.forEach(app => {
+        if (app.platform) platforms.add(app.platform);
+        const st = (app.status || '').toLowerCase();
+        if (isAppliedStatus(st)) {
+          applied++;
+          if ((app.date || '').trim() === todayStr) appliedToday++;
+          const dMs = new Date((app.date || '').trim() + 'T00:00:00Z').getTime();
+          if (!Number.isNaN(dMs)) {
+            const daysDiff = Math.floor((todayMs - dMs) / 86400000);
+            if (daysDiff >= 0 && daysDiff < 7) applied7d++;
+            if (daysDiff >= 7) followupsDue++;
+          }
+        } else if (st.includes('calibrated') || st.includes('staged')) {
+          calibrated++;
+        } else if (st.includes('skipped')) {
+          skipped++;
+        }
+      });
+
+      const total = apps.length;
+      const velocityPct = total ? Math.round((applied / total) * 100) : 0;
+      const stagedList = Array.from(mergedStaged.values());
+
+      return {
+        data: {
+          candidate,
+          applications: apps,
+          staged: stagedList,
+          platforms: Array.from(platforms).sort(),
+          stats: {
+            total,
+            applied,
+            applied_today: appliedToday,
+            applied_7d: applied7d,
+            today_date: todayStr,
+            calibrated,
+            skipped,
+            followups_due: followupsDue,
+            velocity_pct: velocityPct,
+            staged_count: stagedList.length,
+            platforms_count: platforms.size,
+          },
+          bot_status: {
+            daemon_active: daemonActive,
+            staged_count: stagedList.length,
+            sources: activeLabels,
+          },
+          updated_at: newestUpdated || new Date().toLocaleTimeString(),
+        },
+        sourceLabel: activeLabels.join(' + '),
+      };
+    }
+
     function applyPipelineData(data, sourceLabel) {
       if (data.candidate) {
         document.getElementById('cand-name').innerText = data.candidate.name;
@@ -715,14 +894,26 @@
 
       const apps = data.applications || [];
       const stats = data.stats || {};
+      const todayStr = stats.today_date || getEatTodayStr();
       const total = stats.total ?? apps.length;
-      const applied = stats.applied ?? apps.filter(a => (a.status || '').toLowerCase() === 'applied').length;
-      const calibrated = stats.calibrated ?? apps.filter(a => (a.status || '').toLowerCase().includes('calibrated')).length;
+      const applied = stats.applied ?? apps.filter(a => isAppliedStatus(a.status)).length;
+      const appliedToday = stats.applied_today ?? apps.filter(a => isAppliedStatus(a.status) && (a.date || '').trim() === todayStr).length;
+      const applied7d = stats.applied_7d ?? 0;
+      const calibrated = stats.calibrated ?? apps.filter(a => (a.status || '').toLowerCase().includes('calibrated') || (a.status || '').toLowerCase().includes('staged')).length;
       const skipped = stats.skipped ?? apps.filter(a => (a.status || '').toLowerCase().includes('skipped')).length;
       const followups = stats.followups_due ?? 0;
       const velocity = stats.velocity_pct ?? (total ? Math.round((applied / total) * 100) : 0);
       const stagedCount = stats.staged_count ?? (data.staged ? data.staged.length : 0);
       const platformsCount = stats.platforms_count ?? (data.platforms ? data.platforms.length : 5);
+
+      document.getElementById('stat-today-date').innerText = todayStr;
+      document.getElementById('stat-today').innerText = appliedToday;
+      document.getElementById('stat-today-sub').innerText = appliedToday > 0
+        ? `${appliedToday} submitted today · Keep the momentum going!`
+        : '0 submitted today · Ready to launch next batch';
+      document.getElementById('stat-7d').innerText = `7-Day Applied: ${applied7d}`;
+      const daemonLive = Boolean(data.bot_status?.daemon_active);
+      document.getElementById('stat-sources-pill').innerText = daemonLive ? 'Cloud + Local Live' : 'Cloud Live';
 
       document.getElementById('stat-total').innerText = total;
       document.getElementById('stat-platforms').innerText = `Across ${platformsCount} Portals`;
@@ -734,13 +925,13 @@
       document.getElementById('stat-followup-sub').innerText = followups > 0 ? `${followups} due (7+ days)` : 'Radar Clean';
 
       document.getElementById('count-all').innerText = total;
+      document.getElementById('count-today').innerText = appliedToday;
       document.getElementById('count-applied').innerText = applied;
       document.getElementById('count-calibrated').innerText = calibrated;
       document.getElementById('count-skipped').innerText = skipped;
 
-      const daemonLive = Boolean(data.bot_status?.daemon_active);
-      document.getElementById('pulse-label').innerText = daemonLive ? 'Daemon Active · Live' : 'Cloud Live';
-      document.getElementById('sync-source').innerText = `Source: ${sourceLabel} · Updated ${data.updated_at || 'just now'}`;
+      document.getElementById('pulse-label').innerText = daemonLive ? 'Cloud + Local Live' : 'Cloud Live';
+      document.getElementById('sync-source').innerText = `Combined: ${sourceLabel} · Updated ${data.updated_at || 'just now'}`;
       document.getElementById('last-synced').innerText = `Synced ${new Date().toLocaleTimeString()}`;
 
       renderStaged(data.staged || []);
@@ -753,36 +944,29 @@
       const candidates = [];
 
       if (host === 'localhost' || host === '127.0.0.1') {
-        candidates.push({ url: '/api/pipeline', label: 'Local Bot Daemon' });
+        candidates.push({ url: '/api/pipeline', label: 'Local Daemon', timeout: 2500 });
+        candidates.push({ url: 'https://career-ops-navy-seven.vercel.app/api/pipeline', label: '24/7 Cloud', timeout: 4500 });
       } else if (host.includes('vercel.app')) {
-        candidates.push({ url: '/api/pipeline', label: 'Vercel Live API' });
+        candidates.push({ url: '/api/pipeline', label: '24/7 Cloud', timeout: 4500 });
+        candidates.push({ url: 'http://127.0.0.1:10000/api/pipeline', label: 'Local Daemon', timeout: 1200 });
       } else {
-        candidates.push({ url: 'pipeline_data.json', label: 'GitHub Pages Feed' });
-        candidates.push({ url: 'https://career-ops-navy-seven.vercel.app/api/pipeline', label: 'Vercel Live API' });
-        candidates.push({ url: 'http://127.0.0.1:10000/api/pipeline', label: 'Local Bot Daemon' });
+        candidates.push({ url: 'https://career-ops-navy-seven.vercel.app/api/pipeline', label: '24/7 Cloud', timeout: 4500 });
+        candidates.push({ url: 'pipeline_data.json', label: 'GitHub Pages Feed', timeout: 3000 });
+        candidates.push({ url: 'http://127.0.0.1:10000/api/pipeline', label: 'Local Daemon', timeout: 1200 });
       }
 
       const settled = await Promise.all(
         candidates.map(async c => {
-          const res = await fetchSource(c.url);
+          const res = await fetchSource(c.url, c.timeout);
           return res ? { data: res.data, label: c.label } : null;
         })
       );
 
       const valid = settled.filter(Boolean);
       if (valid.length > 0) {
-        // Prefer live daemon if active, otherwise pick highest row count / newest timestamp
-        valid.sort((a, b) => {
-          const aDaemon = a.data.bot_status?.daemon_active ? 1 : 0;
-          const bDaemon = b.data.bot_status?.daemon_active ? 1 : 0;
-          if (aDaemon !== bDaemon) return bDaemon - aDaemon;
-          const aCount = a.data.applications?.length || 0;
-          const bCount = b.data.applications?.length || 0;
-          if (aCount !== bCount) return bCount - aCount;
-          return String(b.data.updated_at || '').localeCompare(String(a.data.updated_at || ''));
-        });
-        applyPipelineData(valid[0].data, valid[0].label);
-        if (isManual) showToast("Pipeline synchronized with live data!");
+        const merged = mergePipelineSources(valid);
+        applyPipelineData(merged.data, merged.sourceLabel);
+        if (isManual) showToast(`Synced ${merged.data.stats.total} apps (${merged.data.stats.applied_today} today)!`);
       } else {
         document.getElementById('pulse-label').innerText = 'Offline';
         document.getElementById('sync-source').innerText = 'Could not reach live endpoint';
