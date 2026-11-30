@@ -27,7 +27,7 @@
     "followups_due": 42,
     "velocity_pct": 85,
     "staged_count": 0,
-    "pending_count": 7,
+    "pending_count": 6,
     "platforms_count": 7
   },
   "bot_status": {
@@ -609,5 +609,5 @@
     "Ashby": 1,
     "We Work Remotely": 4
   },
-  "updated_at": "2026-11-30 15:01:13"
+  "updated_at": "2026-11-30 15:02:35"
 }
