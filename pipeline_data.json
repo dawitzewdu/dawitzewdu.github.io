@@ -17,10 +17,10 @@
     }
   },
   "stats": {
-    "total": 67,
-    "applied": 57,
-    "applied_today": 3,
-    "applied_7d": 14,
+    "total": 68,
+    "applied": 58,
+    "applied_today": 4,
+    "applied_7d": 15,
     "today_date": "2026-12-01",
     "calibrated": 4,
     "skipped": 6,
@@ -64,6 +64,15 @@
       "company": "Mecka AI",
       "title": "Partner Operations Manager",
       "url": "https://jobs.ashbyhq.com/mecka.ai/006bc75d-f4aa-4be9-9903-1180da947c23",
+      "status": "Applied",
+      "platform": "Ashby",
+      "source": "Cloud + Local"
+    },
+    {
+      "date": "2026-12-01",
+      "company": "Pencil (The Brandtech Group)",
+      "title": "Senior Product Manager (Workflows & Integrations)",
+      "url": "https://jobs.ashbyhq.com/pencil/46d1d294-3c96-42e0-83cc-de6d995255e6",
       "status": "Applied",
       "platform": "Ashby",
       "source": "Local"
@@ -656,12 +665,12 @@
   ],
   "platform_breakdown": {
     "Greenhouse": 5,
-    "Ashby": 3,
+    "Ashby": 4,
     "Direct Portal": 14,
     "Ethiojobs": 32,
     "Google Forms": 3,
     "Afriwork": 6,
     "We Work Remotely": 4
   },
-  "updated_at": "2026-12-01 13:56:11"
+  "updated_at": "2026-12-01 14:03:24"
 }
