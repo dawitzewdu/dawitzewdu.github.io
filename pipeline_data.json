@@ -17,10 +17,10 @@
     }
   },
   "stats": {
-    "total": 65,
-    "applied": 55,
-    "applied_today": 1,
-    "applied_7d": 12,
+    "total": 66,
+    "applied": 56,
+    "applied_today": 2,
+    "applied_7d": 13,
     "today_date": "2026-12-01",
     "calibrated": 4,
     "skipped": 6,
@@ -48,6 +48,15 @@
       "url": "https://job-boards.greenhouse.io/canonical/jobs/5915299",
       "status": "Applied",
       "platform": "Greenhouse",
+      "source": "Cloud + Local"
+    },
+    {
+      "date": "2026-12-01",
+      "company": "Taste Labs",
+      "title": "Operations Lead, Community",
+      "url": "https://jobs.ashbyhq.com/Taste-Labs/309528ca-568b-4c7d-b4ed-d46e0eb18826",
+      "status": "Applied",
+      "platform": "Ashby",
       "source": "Local"
     },
     {
@@ -638,12 +647,12 @@
   ],
   "platform_breakdown": {
     "Greenhouse": 5,
+    "Ashby": 2,
     "Direct Portal": 14,
     "Ethiojobs": 32,
     "Google Forms": 3,
     "Afriwork": 6,
-    "Ashby": 1,
     "We Work Remotely": 4
   },
-  "updated_at": "2026-12-01 12:04:44"
+  "updated_at": "2026-12-01 13:21:38"
 }
