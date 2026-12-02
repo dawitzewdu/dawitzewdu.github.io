@@ -17,18 +17,18 @@
     }
   },
   "stats": {
-    "total": 69,
-    "applied": 59,
-    "applied_today": 1,
-    "applied_7d": 13,
+    "total": 71,
+    "applied": 61,
+    "applied_today": 3,
+    "applied_7d": 15,
     "today_date": "2026-12-02",
     "calibrated": 4,
     "skipped": 6,
     "followups_due": 46,
     "velocity_pct": 86,
     "staged_count": 0,
-    "pending_count": 9,
-    "platforms_count": 7
+    "pending_count": 14,
+    "platforms_count": 8
   },
   "bot_status": {
     "daemon_active": false,
@@ -49,6 +49,24 @@
       "status": "Applied",
       "platform": "Ethiojobs",
       "source": "Cloud + Local"
+    },
+    {
+      "date": "2026-12-02",
+      "company": "Eternal Media And Promotion Plc",
+      "title": "Operations Manager",
+      "url": "https://t.me/hahujobs/164989",
+      "status": "Applied",
+      "platform": "Telegram",
+      "source": "Cloud + Local"
+    },
+    {
+      "date": "2026-12-02",
+      "company": "Afriwork Recruitment",
+      "title": "Marketing Officer",
+      "url": "https://afriworket.com/jobs/e86eca12-f3dd-45e9-b6fa-be97037852ab",
+      "status": "Applied",
+      "platform": "Afriwork",
+      "source": "Local"
     },
     {
       "date": "2026-12-01",
@@ -670,16 +688,18 @@
     "Ethiojobs",
     "Google Forms",
     "Greenhouse",
+    "Telegram",
     "We Work Remotely"
   ],
   "platform_breakdown": {
     "Ethiojobs": 33,
+    "Telegram": 1,
+    "Afriwork": 7,
     "Greenhouse": 5,
     "Ashby": 4,
     "Direct Portal": 14,
     "Google Forms": 3,
-    "Afriwork": 6,
     "We Work Remotely": 4
   },
-  "updated_at": "2026-12-02 13:56:59"
+  "updated_at": "2026-12-02 23:53:54"
 }
