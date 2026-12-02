@@ -17,17 +17,17 @@
     }
   },
   "stats": {
-    "total": 68,
-    "applied": 58,
-    "applied_today": 4,
-    "applied_7d": 15,
-    "today_date": "2026-12-01",
+    "total": 69,
+    "applied": 59,
+    "applied_today": 1,
+    "applied_7d": 13,
+    "today_date": "2026-12-02",
     "calibrated": 4,
     "skipped": 6,
-    "followups_due": 43,
-    "velocity_pct": 85,
+    "followups_due": 46,
+    "velocity_pct": 86,
     "staged_count": 0,
-    "pending_count": 8,
+    "pending_count": 9,
     "platforms_count": 7
   },
   "bot_status": {
@@ -41,6 +41,15 @@
   },
   "staged": [],
   "applications": [
+    {
+      "date": "2026-12-02",
+      "company": "WeDream Consultancy",
+      "title": "Branch Manager",
+      "url": "https://ethiojobs.net/job/as4a4wh2tO-branch-manager",
+      "status": "Applied",
+      "platform": "Ethiojobs",
+      "source": "Cloud + Local"
+    },
     {
       "date": "2026-12-01",
       "company": "Canonical",
@@ -75,7 +84,7 @@
       "url": "https://jobs.ashbyhq.com/pencil/46d1d294-3c96-42e0-83cc-de6d995255e6",
       "status": "Applied",
       "platform": "Ashby",
-      "source": "Local"
+      "source": "Cloud + Local"
     },
     {
       "date": "2026-11-30",
@@ -664,13 +673,13 @@
     "We Work Remotely"
   ],
   "platform_breakdown": {
+    "Ethiojobs": 33,
     "Greenhouse": 5,
     "Ashby": 4,
     "Direct Portal": 14,
-    "Ethiojobs": 32,
     "Google Forms": 3,
     "Afriwork": 6,
     "We Work Remotely": 4
   },
-  "updated_at": "2026-12-01 14:03:31"
+  "updated_at": "2026-12-02 13:56:59"
 }
