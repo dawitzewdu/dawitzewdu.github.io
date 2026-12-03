@@ -4,6 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Page Not Found | Dawit Zewdu Menas</title>
+  <script>
+    (function () {
+      var p = (window.location.pathname || "").toLowerCase();
+      if (p.indexOf("dawit_zewdu_menas") !== -1 || p === "/cv" || p === "/cv.pdf" || p === "/assets/cv") {
+        window.location.replace("https://dawitzewdu.github.io/assets/Dawit_Zewdu_Menas_CV.pdf");
+      }
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="stylesheet" href="styles.css?v=7">
